@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1a2230">
+    <title>Privacy — Parcel Drift: Delivery Rush</title>
+    <meta name="description" content="Privacy note for Parcel Drift: Delivery Rush. Version 1.0.0 is an offline arcade racer. The App Store listing says no ads, no tracking, and that the app does not collect data.">
+    <style>
+        :root {
+            --sky: #8fd4ff;
+            --ink: #1c2430;
+            --paper: #fff8ee;
+            --muted: #3e4a5c;
+            --hud: #141b27;
+            --asphalt: #1c2430;
+            --lane: #ffe14a;
+            --orange: #ff7a1a;
+            --orange-deep: #e85d00;
+            --lime: #6ed43a;
+            --lime-deep: #3ea318;
+            --cream: #fff8ee;
+            --soft: #d5dde8;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: "Avenir Next", "Trebuchet MS", "Segoe UI", sans-serif;
+            color: var(--ink);
+            background:
+                radial-gradient(140px 48px at 12% 64px, rgba(255, 255, 255, 0.75), transparent 70%),
+                radial-gradient(180px 56px at 86% 28px, rgba(255, 255, 255, 0.65), transparent 72%),
+                linear-gradient(180deg, #c5ecff 0%, var(--sky) 42%, #d7f3ff 100%);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        ::selection { background: rgba(255, 225, 74, 0.85); color: var(--ink); }
+
+        a { color: var(--orange-deep); }
+
+        .skip {
+            position: absolute;
+            left: 12px;
+            top: -48px;
+            background: var(--lime);
+            color: var(--ink);
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 3px solid var(--asphalt);
+            z-index: 30;
+            font-weight: 800;
+        }
+
+        .skip:focus { top: 12px; }
+
+        .nav-bar {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: rgba(20, 27, 39, 0.94);
+            border-bottom: 4px solid var(--orange);
+        }
+
+        .nav {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 12px 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            min-width: 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--cream);
+            font-weight: 800;
+            font-size: 1.05rem;
+        }
+
+        .brand svg { width: 42px; height: 42px; display: block; flex: 0 0 auto; }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            font-size: 0.95rem;
+            font-weight: 750;
+        }
+
+        .nav-links a { color: var(--soft); text-decoration: none; font-weight: 750; }
+        .nav-links a:hover { color: var(--lane); }
+        .nav-links a[aria-current="page"] { color: var(--lane); }
+
+        .store,
+        .gas {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            padding: 10px 14px;
+            border-radius: 6px;
+            border: 3px solid var(--asphalt);
+            box-shadow: 0 4px 0 var(--asphalt);
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .store {
+            background: linear-gradient(180deg, #ff9a3c, var(--orange-deep));
+            color: #fff8ee !important;
+        }
+
+        .gas {
+            background: linear-gradient(180deg, #8bea4a, var(--lime-deep));
+            color: var(--ink) !important;
+        }
+
+        .store:hover,
+        .gas:hover { transform: translateY(1px); box-shadow: 0 3px 0 var(--asphalt); }
+
+        .store:active,
+        .gas:active { transform: translateY(4px); box-shadow: 0 0 0 var(--asphalt); }
+
+        main { max-width: 860px; margin: 0 auto; padding: 28px 22px 56px; }
+
+        .intro { max-width: 40rem; margin-bottom: 18px; }
+
+        .banner {
+            display: inline-block;
+            background: var(--orange);
+            color: #fff8ee;
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            padding: 5px 10px;
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            font-size: clamp(2.1rem, 5vw, 3.2rem);
+            line-height: 1.02;
+            letter-spacing: -0.03em;
+            font-weight: 800;
+            color: var(--ink);
+            margin-bottom: 12px;
+        }
+
+        .deck { color: var(--muted); font-size: 1.06rem; }
+
+        .dated {
+            margin-top: 12px;
+            color: var(--ink);
+            font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
+        .hud-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .hud-row > * { min-width: 0; }
+
+        .hud {
+            background: var(--hud);
+            border: 3px solid var(--asphalt);
+            border-radius: 6px;
+            padding: 10px 10px 8px;
+        }
+
+        .hud b {
+            display: block;
+            color: var(--orange);
+            font-size: 0.68rem;
+            letter-spacing: 0.12em;
+            margin-bottom: 3px;
+        }
+
+        .hud span {
+            display: block;
+            color: var(--lane);
+            font-weight: 800;
+            font-size: 0.95rem;
+        }
+
+        .sheet {
+            background: var(--paper);
+            border: 4px solid var(--asphalt);
+            border-radius: 10px;
+            box-shadow: 0 8px 0 var(--asphalt);
+            overflow: hidden;
+        }
+
+        .manifest-top {
+            background: var(--hud);
+            color: var(--cream);
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+            padding: 12px 18px;
+            border-bottom: 4px solid var(--orange);
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            font-size: 0.82rem;
+        }
+
+        .manifest-top span { color: var(--lane); }
+
+        .route {
+            list-style: none;
+            position: relative;
+            margin: 0;
+            padding: 8px 18px 8px 16px;
+        }
+
+        .route::before {
+            content: "";
+            position: absolute;
+            left: 42px;
+            top: 28px;
+            bottom: 28px;
+            border-left: 4px dashed var(--lane);
+        }
+
+        .stop {
+            display: grid;
+            grid-template-columns: 54px 1fr;
+            gap: 14px;
+            padding: 16px 0;
+            position: relative;
+        }
+
+        .pin {
+            width: 54px;
+            height: 54px;
+            display: grid;
+            place-items: center;
+            background: var(--lime);
+            color: var(--ink);
+            border: 3px solid var(--asphalt);
+            border-radius: 8px;
+            font-weight: 800;
+            font-size: 1.05rem;
+            box-shadow: 0 3px 0 var(--asphalt);
+            position: relative;
+            z-index: 1;
+        }
+
+        .stop h2 {
+            font-size: 1.2rem;
+            letter-spacing: -0.02em;
+            font-weight: 800;
+            margin-bottom: 6px;
+            color: var(--ink);
+        }
+
+        .stop p { color: var(--muted); margin-bottom: 8px; }
+        .stop p:last-child { margin-bottom: 0; }
+
+        .sheet-end {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+            padding: 16px 18px 18px;
+            background: #e8f6ff;
+            border-top: 4px solid var(--asphalt);
+        }
+
+        .back {
+            color: var(--ink);
+            font-weight: 800;
+            text-decoration: none;
+            border-bottom: 3px solid var(--orange);
+            padding-bottom: 1px;
+        }
+
+        .road-footer {
+            background: var(--asphalt);
+            border-top: 8px solid var(--lane);
+        }
+
+        footer {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 18px 22px 28px;
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            color: var(--soft);
+            font-size: 0.9rem;
+            font-weight: 750;
+        }
+
+        footer a { color: var(--lane); text-decoration: none; font-weight: 800; }
+        footer a:hover { color: #fff3a8; }
+
+        a:focus-visible, .store:focus-visible, .gas:focus-visible {
+            outline: 3px solid var(--lane);
+            outline-offset: 3px;
+        }
+
+        @media (max-width: 720px) {
+            .hud-row { grid-template-columns: 1fr 1fr; }
+            .stop { grid-template-columns: 44px 1fr; gap: 10px; }
+            .pin { width: 44px; height: 44px; font-size: 0.95rem; }
+            .route::before { left: 36px; }
+            .nav-links .quiet { display: none; }
+            main, .nav, footer { padding-left: 16px; padding-right: 16px; }
+            .nav { gap: 8px; }
+            .nav-links { gap: 8px; font-size: 0.88rem; }
+            .brand { font-size: 0.95rem; gap: 8px; }
+            .brand svg { width: 34px; height: 34px; }
+            .nav .store { padding: 8px 10px; font-size: 0.82rem; }
+            h1 { overflow-wrap: anywhere; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+        }
+    </style>
+</head>
+<body>
+    <a class="skip" href="#content">Skip to content</a>
+    <div class="nav-bar">
+        <nav class="nav" aria-label="Primary">
+            <a class="brand" href="index.html">
+                <svg viewBox="0 0 64 64" aria-hidden="true">
+                    <rect width="64" height="64" rx="12" fill="#5eb6f0"/>
+                    <rect y="42" width="64" height="22" fill="#2b3340"/>
+                    <rect x="6" y="40" width="8" height="3" fill="#f4f6f8"/>
+                    <rect x="20" y="40" width="8" height="3" fill="#f4f6f8"/>
+                    <rect x="34" y="40" width="8" height="3" fill="#f4f6f8"/>
+                    <rect x="12" y="24" width="28" height="16" rx="2" fill="#67d234" stroke="#1c2430" stroke-width="2"/>
+                    <rect x="36" y="28" width="16" height="12" rx="2" fill="#7ae044" stroke="#1c2430" stroke-width="2"/>
+                    <path d="M40 28 h8 l5 5 h-13 z" fill="#16344e" stroke="#1c2430" stroke-width="1.5" stroke-linejoin="round"/>
+                    <circle cx="22" cy="40" r="4.2" fill="#1c2430"/>
+                    <circle cx="44" cy="40" r="4.2" fill="#1c2430"/>
+                    <circle cx="22" cy="40" r="1.7" fill="#e6ebf1"/>
+                    <circle cx="44" cy="40" r="1.7" fill="#e6ebf1"/>
+                    <rect x="8" y="14" width="12" height="10" rx="1" fill="#e0a45a" stroke="#1c2430" stroke-width="1.6" transform="rotate(-14 14 19)"/>
+                </svg>
+                Parcel Drift
+            </a>
+            <div class="nav-links">
+                <a class="quiet" href="index.html#drift">The game</a>
+                <a href="privacy.html" aria-current="page">Privacy</a>
+                <a class="store" href="https://apps.apple.com/us/app/parcel-drift-delivery-rush/id6846134356?uo=4" target="_blank" rel="noopener noreferrer">App Store</a>
+            </div>
+        </nav>
+    </div>
+
+    <main id="content">
+        <header class="intro">
+            <p class="banner">Dispatch note · 1.0.0</p>
+            <h1>What a finished shift leaves on the device.</h1>
+            <p class="deck">Parcel Drift: Delivery Rush is an arcade driving game about a delivery van, a bright city, and a clock. This note is the privacy policy for that game and for the introduction page beside it.</p>
+            <p class="dated">Effective 14 December 2026 · Written for version 1.0.0, whose listing says the game plays offline, with no ads and no tracking, and whose privacy label says data is not collected.</p>
+        </header>
+
+        <div class="hud-row" aria-label="Practices described for version 1.0.0">
+            <div class="hud"><b>NETWORK</b><span>Offline</span></div>
+            <div class="hud"><b>ADS</b><span>No ads</span></div>
+            <div class="hud"><b>TRACKING</b><span>No tracking</span></div>
+            <div class="hud"><b>APPLE LABEL</b><span>Not collected</span></div>
+        </div>
+
+        <article class="sheet">
+            <div class="manifest-top">
+                <strong>Parcel Drift · Privacy</strong>
+                <span>Route 1.0.0</span>
+            </div>
+
+            <ol class="route">
+                <li class="stop">
+                    <span class="pin">A</span>
+                    <div>
+                        <h2>The route this note covers</h2>
+                        <p>You drive a van, collect parcels from shops, and deliver them to homes before the shift clock reaches zero. Drift fills a turbo meter. A throw from the moving van can still land on the step. That is the whole product this note is about.</p>
+                        <p>The publisher is the one named on the App Store listing for Parcel Drift. These pages do not print a personal email, a home address, or a separate website. Apple’s App Store, Apple ID, payments, device backup, and Screen Time stay under Apple’s own terms.</p>
+                    </div>
+                </li>
+                <li class="stop">
+                    <span class="pin">B</span>
+                    <div>
+                        <h2>The clipboard that stays in the van</h2>
+                        <p>On the iPhone, iPad, or iPod touch where you installed the game, a shift can keep a best score, a coin balance, garage upgrades, the paint on the van, and a run that is still open. Those values sit in the app’s storage on that device. The publisher does not receive a copy of the score.</p>
+                        <p>Starting a run does not ask for a name, an email address, contacts, photos, the microphone, or precise location. There is no account to sign into. Steering, the toss marker, and the turbo meter are graphics and controls. They do not record the room around the phone.</p>
+                    </div>
+                </li>
+                <li class="stop">
+                    <span class="pin">C</span>
+                    <div>
+                        <h2>What the product page says is absent</h2>
+                        <p>The description for version 1.0.0 says Parcel Drift plays fully offline, with no ads and no tracking. Apple’s privacy section for the app says “Data Not Collected.” This note follows that listing.</p>
+                        <p>It does not name an advertising network, an analytics company, or a game server, because this version is not described as using one. A later update that adds any of those needs a replacement page. Until that page exists, this text describes version 1.0.0 only.</p>
+                    </div>
+                </li>
+                <li class="stop">
+                    <span class="pin">D</span>
+                    <div>
+                        <h2>Coins, paint, and the garage</h2>
+                        <p>Coins are the balance the garage spends. The upgrades described in the game are engine, drift turbo, handling, and shift clock, plus eight paint jobs for the van. They change how the next run drives. They are not a profile of the person holding the device.</p>
+                        <p>The App Store listing shows the game as free and does not list a real-money purchase. Spending coins in the garage does not send a card payment to the publisher. Questions about an Apple ID receipt, if one exists for the free download, go to Apple.</p>
+                    </div>
+                </li>
+                <li class="stop">
+                    <span class="pin">E</span>
+                    <div>
+                        <h2>The clock, the streak, and special orders</h2>
+                        <p>Extra seconds for a drop, a penalty for a miss, a streak multiplier, a hot order, fragile hearts, and a VIP tip are rules inside the current run. A drift signature is a donut around a VIP home before the handoff. All of that is gameplay.</p>
+                        <p>The game can remember those totals with the rest of the on-device save so a short run can continue. The “best score” in the description is that local record. This version’s listing does not describe an online leaderboard.</p>
+                    </div>
+                </li>
+                <li class="stop">
+                    <span class="pin">F</span>
+                    <div>
+                        <h2>Younger couriers</h2>
+                        <p>Apple rates Parcel Drift 4+. Children can play it. This version does not ask a child for a name, a birth date, a school, or a parent’s email address. The listing does not include ads, and it does not list purchases.</p>
+                        <p>A parent who wants the game off the device deletes the app. Screen Time and Family Sharing are the controls Apple provides for that decision. Those settings belong to Apple.</p>
+                    </div>
+                </li>
+                <li class="stop">
+                    <span class="pin">G</span>
+                    <div>
+                        <h2>The download and the backup</h2>
+                        <p>Installing, updating, and restoring Parcel Drift happen through the App Store. The publisher does not receive a payment card number from that free listing.</p>
+                        <p>If you back the device up with Apple, Apple may include the app’s local storage in that backup, under Apple’s privacy policy. The publisher does not read that backup and does not keep a second copy of your coins, paint, or score. There is no publisher transfer of player data to describe for this version, because the listing does not describe player data leaving the device.</p>
+                    </div>
+                </li>
+                <li class="stop">
+                    <span class="pin">H</span>
+                    <div>
+                        <h2>These two pages</h2>
+                        <p>The introduction and this note are static files. They contain no sign-up form, no comment box, and no script that uploads a score, a coin total, or a paint choice. Reading them does not start a shift.</p>
+                        <p>The host that delivers the files may keep an ordinary connection log, the way web servers often do. That log records a page request. The game does not post a run to this website. The store listing is in English. This note is in English.</p>
+                    </div>
+                </li>
+                <li class="stop">
+                    <span class="pin">I</span>
+                    <div>
+                        <h2>Removing the app, and asking a question</h2>
+                        <p>Delete Parcel Drift on the device when you want that install gone. iOS removes the app’s local container in the ordinary way, including the best score, coins, upgrades, paint, and any shift still open. There is no publisher account to close. Deleting the app does not delete an Apple backup or an App Store download record. Those stay with Apple.</p>
+                        <p>Access, correction, and deletion rights apply to personal data a publisher actually holds. Version 1.0.0 is not described as keeping a player file the publisher can look up, correct, or export from a server. A message cannot erase an Apple device backup. Where a law such as the GDPR applies, it applies to personal data a controller has. This page does not invent a legal basis for a pipeline the listing does not describe.</p>
+                        <p>The date at the top belongs to this text. If a later version adds an account, advertising, tracking, diagnostics that leave the device, or a purchase, this page will be replaced and the date will move with it. If the App Store privacy label and this page ever disagree, follow the label on the build for sale, and this page should then be updated so they match.</p>
+                        <p>Questions about this note can go through the support route on the App Store product page: <a href="https://apps.apple.com/us/app/parcel-drift-delivery-rush/id6846134356?uo=4">Parcel Drift: Delivery Rush</a>. Leave out any Apple ID password. The game does not have an account password to reset.</p>
+                    </div>
+                </li>
+            </ol>
+
+            <div class="sheet-end">
+                <a class="back" href="index.html">Back to the city</a>
+                <a class="gas" href="https://apps.apple.com/us/app/parcel-drift-delivery-rush/id6846134356?uo=4" target="_blank" rel="noopener noreferrer">Download on the App Store</a>
+            </div>
+        </article>
+    </main>
+
+    <div class="road-footer">
+        <footer>
+            <span>Parcel Drift: Delivery Rush</span>
+            <span>Privacy note · 1.0.0</span>
+            <a href="index.html">Overview</a>
+        </footer>
+    </div>
+</body>
+</html>
